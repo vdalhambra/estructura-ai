@@ -6,11 +6,36 @@ import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
 import Features from './components/Features';
 import Pricing from './components/Pricing';
+import Suscripcion from './components/Suscripcion';
 import { MARCA, EMPRESA, CONTACTO_EMPRESA, INBOX_AGENTE, NORMATIVA } from './lib/config';
 import { track } from './lib/analytics';
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+/**
+ * Al cargar, si la URL apunta a la suscripción (ruta /suscripcion o
+ * hash #suscripcion), lleva la SPA a esa sección. La URL canónica de la
+ * página de suscripción es https://opicus.es/suscripcion (a donde dirige
+ * el aviso de beta caducada del agente).
+ */
+function useDeepLinkScroll() {
+  React.useEffect(() => {
+    const { pathname, hash } = window.location;
+    const destino =
+      hash === '#suscripcion' || pathname.replace(/\/$/, '').endsWith('/suscripcion')
+        ? 'suscripcion'
+        : hash.startsWith('#') && hash.length > 1
+          ? hash.slice(1)
+          : null;
+    if (!destino) return;
+    // Esperamos a que la sección esté montada antes de hacer scroll.
+    const id = window.setTimeout(() => {
+      document.getElementById(destino)?.scrollIntoView({ behavior: 'smooth' });
+    }, 80);
+    return () => window.clearTimeout(id);
+  }, []);
 }
 
 const NAV = [
@@ -20,6 +45,7 @@ const NAV = [
 
 export default function App() {
   const reduced = useReducedMotion();
+  useDeepLinkScroll();
   return (
     <div className="min-h-screen text-neutral-100 selection:bg-cyan-500/20 selection:text-cyan-200 font-sans relative antialiased">
       <AmbientBackground />
@@ -87,6 +113,7 @@ export default function App() {
         </section>
 
         <Pricing />
+        <Suscripcion />
       </main>
 
       {/* Footer */}

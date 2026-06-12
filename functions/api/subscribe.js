@@ -1,0 +1,289 @@
+/**
+ * /api/subscribe — alta de suscripción con doble opt-in (Cloudflare Pages Function).
+ *
+ * Contrato:
+ *   POST body {email, nombre?, rol?, plan?}
+ *   1. Valida el email y aplica rate-limit best-effort.
+ *   2. INSERT en D1 tabla `altas` con estado='pendiente_confirmacion' y un
+ *      token_confirmacion aleatorio.
+ *   3. ENVÍA al USUARIO un correo (Gmail OAuth) con el enlace
+ *      {PUBLIC_BASE_URL}/api/confirmar?token=...
+ *   4. -> 200 {ok:true, status:"pendiente_confirmacion", message}
+ *
+ *   Si faltan credenciales Gmail -> 200 {ok:false, status:"email_fallback"}.
+ *
+ * CORS permisivo (endpoint público, lo llama el navegador).
+ */
+
+import {
+  EMAIL_RE,
+  json,
+  preflight,
+  rateLimited,
+  clientIp,
+  uuid,
+  tokenAleatorio,
+  gmailConfigurado,
+  enviarEmail,
+  d1Disponible,
+  d1Run,
+  baseUrl,
+} from '../_shared.js';
+
+export async function onRequestOptions() {
+  return preflight();
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+
+  // Rate-limit best-effort.
+  const ip = clientIp(request);
+  if (rateLimited(ip)) {
+    return json(
+      { ok: false, status: 'rate_limited', message: 'Demasiadas solicitudes. Inténtalo más tarde.' },
+      { status: 429, cors: true },
+    );
+  }
+
+  // Parseo defensivo del body.
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {
+    body = {};
+  }
+  const email = (body?.email || '').trim().toLowerCase();
+  const nombre = (body?.nombre || '').slice(0, 120);
+  const rol = (body?.rol || '').slice(0, 60);
+  const plan = body?.plan === 'pro' ? 'pro' : 'beta';
+
+  if (!EMAIL_RE.test(email)) {
+    return json(
+      { ok: false, status: 'invalid', message: 'Correo no válido.' },
+      { status: 400, cors: true },
+    );
+  }
+
+  // Sin base de datos no podemos registrar el alta.
+  if (!d1Disponible(env)) {
+    return json(
+      { ok: false, status: 'email_fallback', message: 'Base de datos no configurada; usa el alta por correo.' },
+      { status: 200, cors: true },
+    );
+  }
+
+  // Sin credenciales de correo no podemos enviar el doble opt-in.
+  if (!gmailConfigurado(env)) {
+    return json(
+      { ok: false, status: 'email_fallback', message: 'Backend de correo no configurado; usa el alta por correo.' },
+      { status: 200, cors: true },
+    );
+  }
+
+  const id = uuid();
+  const token = tokenAleatorio();
+  const ahora = Date.now();
+
+  try {
+    // INSERT del alta pendiente de confirmación. Si el correo ya tiene un alta
+    // sin consumir, reciclamos esa fila (refrescamos token y datos) para no
+    // acumular duplicados ni filtrar a la UI si alguien reintenta.
+    const existente = await env.DB.prepare(
+      `SELECT id, estado FROM altas WHERE email = ? AND estado != 'consumida' ORDER BY creada_ts DESC LIMIT 1`,
+    )
+      .bind(email)
+      .first();
+
+    let idEnviado = id;
+    if (existente) {
+      idEnviado = existente.id;
+      await d1Run(
+        env,
+        `UPDATE altas
+            SET nombre = ?, rol = ?, plan = ?, estado = 'pendiente_confirmacion',
+                token_confirmacion = ?, creada_ts = ?, confirmada_ts = NULL
+          WHERE id = ?`,
+        [nombre || null, rol || null, plan, token, ahora, existente.id],
+      );
+    } else {
+      await d1Run(
+        env,
+        `INSERT INTO altas
+            (id, email, nombre, rol, plan, estado, token_confirmacion, origen, creada_ts)
+          VALUES (?, ?, ?, ?, ?, 'pendiente_confirmacion', ?, 'web', ?)`,
+        [id, email, nombre || null, rol || null, plan, token, ahora],
+      );
+    }
+
+    // Enlace de confirmación (doble opt-in) hacia el USUARIO.
+    const enlace = `${baseUrl(env)}/api/confirmar?token=${encodeURIComponent(token)}`;
+    await enviarEmail(env, {
+      to: email,
+      asunto: 'Confirma tu alta en Opicus',
+      texto: textoConfirmacion(enlace, plan),
+      htmlBody: htmlConfirmacion(enlace, plan, baseUrl(env)),
+    });
+
+    return json(
+      {
+        ok: true,
+        status: 'pendiente_confirmacion',
+        message: 'Te hemos enviado un correo para confirmar tu alta. Revisa tu bandeja (y la carpeta de spam).',
+      },
+      { status: 200, cors: true },
+    );
+  } catch (e) {
+    // Cualquier fallo (D1 o Gmail) degrada limpiamente al alta por correo.
+    console.error('[api/subscribe]', e);
+    return json(
+      { ok: false, status: 'email_fallback', message: 'No se pudo completar el alta automáticamente; usa el alta por correo.' },
+      { status: 200, cors: true },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Plantilla fija del correo de confirmación (español, marca Opicus).
+// ---------------------------------------------------------------------------
+
+function planNombre(plan) {
+  return plan === 'pro' ? 'Profesional' : 'Beta';
+}
+
+function textoConfirmacion(enlace, plan) {
+  return [
+    'Hola,',
+    '',
+    `Gracias por solicitar tu acceso a Opicus (plan ${planNombre(plan)}).`,
+    '',
+    'Para confirmar tu alta, abre este enlace:',
+    enlace,
+    '',
+    'Si no has solicitado este alta, ignora este correo: no se activará nada.',
+    '',
+    '— Equipo Opicus',
+    'Consultoría técnica estructural asistida por IA',
+  ].join('\r\n');
+}
+
+function htmlConfirmacion(enlace, plan, base) {
+  // Plantilla de marca Opicus (tablas + estilos inline para compatibilidad con
+  // Gmail/Outlook/Apple Mail), a juego con las plantillas del agente
+  // (respuesta_no_cliente.html / aviso_beta_caducada.html).
+  // LOGO: cuando exista, sustituir el contenido del bloque "LOGO-SLOT" por una
+  // etiqueta <img> al logo (width/height 40, border-radius 10px), igual que en
+  // las plantillas del agente.
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="x-apple-disable-message-reformatting">
+<title>Opicus</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f5;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4f4f5;font-size:1px;line-height:1px;">
+  Confirma tu correo para activar tu acceso a Opicus.
+</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f5;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
+
+        <tr>
+          <td style="height:4px;line-height:4px;font-size:0;background-color:#06b6d4;background-image:linear-gradient(90deg,#22d3ee 0%,#6366f1 100%);">&nbsp;</td>
+        </tr>
+
+        <tr>
+          <td style="padding:28px 36px 8px 36px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <!-- LOGO-SLOT -->
+                <td valign="middle" style="width:40px;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td align="center" valign="middle" style="width:40px;height:40px;border-radius:10px;background-color:#06b6d4;background-image:linear-gradient(135deg,#22d3ee 0%,#6366f1 100%);font-family:Arial,Helvetica,sans-serif;font-size:20px;font-weight:bold;color:#000000;">O</td>
+                    </tr>
+                  </table>
+                </td>
+                <!-- /LOGO-SLOT -->
+                <td valign="middle" style="padding-left:12px;">
+                  <div style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.5px;color:#0a0a0a;">Opicus</div>
+                  <div style="font-family:'JetBrains Mono','Courier New',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#71717a;padding-top:2px;">Consultas técnicas de estructuras</div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding:20px 36px 8px 36px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f2937;">
+            <p style="margin:0 0 16px 0;">Hola,</p>
+            <p style="margin:0 0 16px 0;">Gracias por solicitar tu acceso a <strong style="color:#0a0a0a;">Opicus</strong> (plan <strong style="color:#0a0a0a;">${planNombre(plan)}</strong>).</p>
+            <p style="margin:0 0 8px 0;">Solo queda un paso: confirma que este correo es tuyo para activar el proceso de alta.</p>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding:20px 36px 8px 36px;" align="center">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" style="border-radius:9999px;background-color:#06b6d4;background-image:linear-gradient(135deg,#22d3ee 0%,#06b6d4 100%);">
+                  <a href="${enlace}" target="_blank" style="display:inline-block;padding:14px 32px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:15px;font-weight:700;color:#000000;text-decoration:none;border-radius:9999px;">Confirmar mi alta &nbsp;&rsaquo;</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding:8px 36px 8px 36px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#6b7280;">
+            <p style="margin:0 0 6px 0;">Si el botón no funciona, copia y pega este enlace en tu navegador:</p>
+            <p style="margin:0 0 16px 0;word-break:break-all;"><a href="${enlace}" target="_blank" style="color:#0e7490;text-decoration:underline;">${enlace}</a></p>
+            <p style="margin:0;color:#6b7280;">Si no has solicitado este alta, ignora este correo: no se activará nada.</p>
+          </td>
+        </tr>
+
+        <tr><td style="padding:16px 36px 0 36px;"><div style="border-top:1px solid #e5e7eb;font-size:0;line-height:0;">&nbsp;</div></td></tr>
+
+        <tr>
+          <td style="padding:0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0a0a0a;">
+              <tr>
+                <td style="padding:28px 36px;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td valign="middle" style="width:32px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <td align="center" valign="middle" style="width:32px;height:32px;border-radius:8px;background-color:#06b6d4;background-image:linear-gradient(135deg,#22d3ee 0%,#6366f1 100%);font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#000000;">O</td>
+                          </tr>
+                        </table>
+                      </td>
+                      <td valign="middle" style="padding-left:10px;">
+                        <div style="font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:16px;font-weight:800;letter-spacing:-0.3px;color:#ffffff;">Opicus</div>
+                        <div style="font-family:'JetBrains Mono','Courier New',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:#a1a1aa;padding-top:2px;">Seguridad Estructural SL</div>
+                      </td>
+                    </tr>
+                  </table>
+                  <div style="font-family:'JetBrains Mono','Courier New',monospace;font-size:11px;line-height:1.8;color:#71717a;padding-top:18px;">
+                    <a href="${base}" target="_blank" style="color:#22d3ee;text-decoration:none;">${base}</a><br>
+                    <a href="mailto:info@seguridadestructural.com" style="color:#a1a1aa;text-decoration:none;">info@seguridadestructural.com</a>
+                  </div>
+                  <div style="border-top:1px solid #27272a;margin-top:18px;padding-top:14px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;color:#52525b;">
+                    Mensaje automático de confirmación de alta. Tus datos se tratan de forma aislada y nunca se comparten.
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`;
+}

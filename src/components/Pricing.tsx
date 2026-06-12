@@ -128,12 +128,27 @@ export default function Pricing() {
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-cyan-500/15 border border-cyan-500/30">
                       <PartyPopper className="h-6 w-6 text-cyan-300" />
                     </div>
-                    <h3 className="font-display text-xl font-bold text-white">¡Solicitud recibida!</h3>
-                    <p className="font-sans text-xs text-neutral-400 leading-relaxed max-w-md">
-                      Hemos recibido tu solicitud para <span className="text-white font-mono">{email}</span>. Activamos los
-                      accesos manualmente para cuidar la calidad; te avisaremos por correo en cuanto el tuyo esté listo
-                      (normalmente en 24–48 h). Mientras tanto, ya puedes enviar tu primera consulta:
-                    </p>
+                    {result?.status === 'pendiente_confirmacion' ? (
+                      <>
+                        <h3 className="font-display text-xl font-bold text-white">Revisa tu correo</h3>
+                        <p className="font-sans text-xs text-neutral-400 leading-relaxed max-w-md">
+                          {result.message || (
+                            <>Te hemos enviado un correo de confirmación a <span className="text-white font-mono">{email}</span>;
+                            revisa tu bandeja (y la carpeta de spam) y pulsa el enlace para activar la beta.</>
+                          )}{' '}
+                          Una vez confirmes, ya podrás enviar tu primera consulta:
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className="font-display text-xl font-bold text-white">¡Solicitud recibida!</h3>
+                        <p className="font-sans text-xs text-neutral-400 leading-relaxed max-w-md">
+                          Hemos recibido tu solicitud para <span className="text-white font-mono">{email}</span>. Activamos los
+                          accesos manualmente para cuidar la calidad; te avisaremos por correo en cuanto el tuyo esté listo
+                          (normalmente en 24–48 h). Mientras tanto, ya puedes enviar tu primera consulta:
+                        </p>
+                      </>
+                    )}
                     <a
                       href={mailtoConsulta(email)}
                       onClick={() => track('primera_consulta_click')}

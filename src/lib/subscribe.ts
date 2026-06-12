@@ -7,7 +7,14 @@ export interface SubscribePayload {
   plan?: 'beta' | 'pro';
 }
 
-export type SubscribeStatus = 'created' | 'received' | 'exists' | 'email_fallback' | 'rate_limited' | 'invalid';
+export type SubscribeStatus =
+  | 'pendiente_confirmacion'
+  | 'created'
+  | 'received'
+  | 'exists'
+  | 'email_fallback'
+  | 'rate_limited'
+  | 'invalid';
 
 export interface SubscribeResult {
   ok: boolean;
@@ -78,11 +85,17 @@ export async function suscribir(p: SubscribePayload): Promise<SubscribeResult> {
       return { ok: false, status: 'invalid', message: (data && data.message) || 'Correo no válido.' };
     }
     if (data && typeof data.ok === 'boolean') {
-      return {
-        ok: data.ok,
-        status: (data.status as SubscribeStatus) ?? (data.ok ? 'received' : 'email_fallback'),
-        message: data.message ?? '',
-      };
+      const status: SubscribeStatus =
+        (data.status as SubscribeStatus) ?? (data.ok ? 'received' : 'email_fallback');
+      // Doble opt-in: el backend ha creado el alta como pendiente y ha
+      // enviado el correo de confirmación. Si no manda mensaje propio,
+      // usamos esta copia para que el usuario sepa que debe revisar su bandeja.
+      const message =
+        data.message ??
+        (status === 'pendiente_confirmacion'
+          ? 'Te hemos enviado un correo de confirmación; revisa tu bandeja para activar la beta.'
+          : '');
+      return { ok: data.ok, status, message };
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return { ok: true, status: 'received', message: '' };

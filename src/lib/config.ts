@@ -20,6 +20,13 @@ export const EMPRESA = 'Seguridad Estructural SL';
 export const API_BASE: string =
   (import.meta as any).env?.VITE_API_BASE?.replace(/\/$/, '') ?? '';
 
+// Destino del CTA de la sección de suscripción (Fase D).
+// PLACEHOLDER: hoy apunta a "#" (sin pasarela). Cuando exista el
+// Stripe Payment Link, sustituir por su URL. Override por entorno vía
+// VITE_SUBSCRIBE_URL para no tocar código al activar el pago.
+export const SUBSCRIBE_URL: string =
+  (import.meta as any).env?.VITE_SUBSCRIBE_URL ?? '#';
+
 // Normativa que cubre la base documental (real: CTE, Código Estructural,
 // EHE-08, EAE, Eurocódigos).
 export const NORMATIVA = [

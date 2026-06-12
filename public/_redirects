@@ -1,0 +1,4 @@
+# SPA fallback para Cloudflare Pages: cualquier ruta no-API y no-asset sirve
+# index.html (200), para que rutas como /suscripcion funcionen. Las Functions
+# (/api/*) tienen prioridad sobre esta regla.
+/*    /index.html   200
