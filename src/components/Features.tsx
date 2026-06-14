@@ -12,8 +12,8 @@ const VALUES = [
   },
   {
     icon: UserCheck,
-    title: 'Revisado por un ingeniero',
-    desc: 'Un ingeniero prepara y revisa cada respuesta antes de enviarla. Recibes el criterio de un profesional, no una respuesta automática.',
+    title: 'IA revisada por un ingeniero',
+    desc: 'La respuesta la genera una inteligencia artificial sobre nuestra base documental y un ingeniero la revisa y firma antes de enviarla. Nunca sale nada sin su visto bueno.',
   },
   {
     icon: BookMarked,

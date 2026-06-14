@@ -8,22 +8,33 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+/*
+  Color base ("ink"). Antonio y Victor veían la web demasiado oscura (negro
+  puro #000). Subimos la luminosidad a un azul-pizarra oscuro manteniendo la
+  identidad cian/índigo. Punto único y reversible: para volver al negro puro,
+  poner --ink: #000. Para aclarar/oscurecer más, mover este valor.
+  (PROMPT 08, Tarea 3 — pendiente de visto bueno de Antonio/Victor.)
+*/
+:root {
+  --ink: #0c1322;
+}
+
 html {
   scroll-behavior: smooth;
-  background-color: #000;
+  background-color: var(--ink);
 }
 
 body {
-  background-color: #000;
+  background-color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 /* Scrollbar discreta y acorde al tema oscuro */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #000; }
-::-webkit-scrollbar-thumb { background: #1f1f22; border-radius: 8px; border: 2px solid #000; }
-::-webkit-scrollbar-thumb:hover { background: #2e2e33; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb { background: #2a3346; border-radius: 8px; border: 2px solid var(--ink); }
+::-webkit-scrollbar-thumb:hover { background: #3a4459; }
 
 /* Respeta usuarios con movimiento reducido */
 @media (prefers-reduced-motion: reduce) {

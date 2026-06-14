@@ -51,7 +51,7 @@ export default function App() {
       <AmbientBackground />
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-black/70 backdrop-blur-xl border-b border-white/5">
+      <header className="sticky top-0 z-50 bg-[var(--ink)]/80 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
           <button onClick={() => scrollTo('top')} aria-label={`${MARCA} — inicio`} className="flex items-center gap-2.5 group">
             <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-cyan-400 to-indigo-500 text-black font-display font-black text-[11px]">O</span>
@@ -125,8 +125,9 @@ export default function App() {
               <span className="font-display font-extrabold text-white text-sm">{MARCA}</span>
             </div>
             <p className="text-xs text-neutral-400 max-w-sm leading-relaxed">
-              Consultoría de cálculo estructural por correo, con respaldo en normativa oficial y
-              revisión de ingeniería. Un producto de {EMPRESA}.
+              Consultoría de cálculo estructural por correo. Producto de inteligencia
+              artificial con respaldo en normativa oficial y <span className="text-neutral-200">revisión
+              de un ingeniero</span> en cada respuesta. Un producto de {EMPRESA}.
             </p>
           </div>
 

@@ -34,10 +34,10 @@ export default function AmbientBackground() {
   }, [mx, my, reduced]);
 
   return (
-    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-black pointer-events-none">
+    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-[var(--ink)] pointer-events-none">
       {/* Rejilla técnica tenue */}
       <div
-        className="absolute inset-0 opacity-[0.05]"
+        className="absolute inset-0 opacity-[0.07]"
         style={{
           backgroundImage:
             'linear-gradient(to right, #3b82f6 1px, transparent 1px), linear-gradient(to bottom, #3b82f6 1px, transparent 1px)',
@@ -53,16 +53,16 @@ export default function AmbientBackground() {
           left,
           top,
           background:
-            'radial-gradient(circle, rgba(56,140,255,0.16) 0%, rgba(34,211,238,0.10) 35%, transparent 70%)',
+            'radial-gradient(circle, rgba(56,140,255,0.22) 0%, rgba(34,211,238,0.14) 35%, transparent 70%)',
         }}
       />
       {/* Halo fijo superior para anclar el hero */}
       <div
         className="absolute left-1/2 top-0 h-[36rem] w-[60rem] -translate-x-1/2 -translate-y-1/3 rounded-full blur-[140px]"
-        style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%)' }}
       />
-      {/* Viñeta */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,0,0.85)_100%)]" />
+      {/* Viñeta suave (no oscurece tanto los bordes como antes) */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_62%,rgba(0,0,0,0.55)_100%)]" />
     </div>
   );
 }

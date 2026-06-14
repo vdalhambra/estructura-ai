@@ -21,9 +21,10 @@ export default function Hero() {
       <div className="absolute inset-0 z-0">
         <StructuralCanvas />
       </div>
-      {/* Scrim localizado tras el titular; deja brillar la malla del fondo */}
-      <div className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(120%_90%_at_15%_24%,rgba(0,0,0,0.92),rgba(0,0,0,0.5)_40%,transparent_70%)]" />
-      <div className="absolute inset-x-0 top-0 h-24 z-[1] pointer-events-none bg-gradient-to-b from-black/85 to-transparent" />
+      {/* Scrim localizado tras el titular; deja brillar la malla del fondo.
+          Usa el color base (--ink) en vez de negro puro para no oscurecer. */}
+      <div className="absolute inset-0 z-[1] pointer-events-none bg-[radial-gradient(120%_90%_at_15%_24%,rgba(12,19,34,0.92),rgba(12,19,34,0.45)_42%,transparent_72%)]" />
+      <div className="absolute inset-x-0 top-0 h-24 z-[1] pointer-events-none bg-gradient-to-b from-[var(--ink)]/80 to-transparent" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-6 w-full pt-28 pb-20">
         <div className="max-w-xl">
@@ -54,7 +55,8 @@ export default function Hero() {
           >
             Envía tu consulta a una dirección de correo y recibe una memoria de cálculo
             con el artículo de norma citado, el número concreto y el nivel de confianza.
-            Cada respuesta la <span className="text-white">revisa y firma un ingeniero</span> antes
+            La respuesta la genera una <span className="text-white">inteligencia artificial</span> y
+            la <span className="text-white">revisa y firma un ingeniero</span> antes
             de salir. Conforme a CTE, Código Estructural y Eurocódigos.
           </motion.p>
 
@@ -74,10 +76,17 @@ export default function Hero() {
             </button>
           </motion.div>
 
-          <motion.div {...fade(0.32)} className="flex items-center gap-2 mt-7 text-neutral-400">
-            <ShieldCheck className="h-3.5 w-3.5 text-cyan-500/70" />
-            <span className="font-mono text-[10px] tracking-wide">
-              Revisado por ingeniero · Trazabilidad a norma · Sin instalar nada
+          <motion.div {...fade(0.32)} className="flex flex-col gap-2.5 mt-7">
+            {/* Claim de transparencia (requisito de la normativa de IA): debe
+                quedar claro que es IA con revisión humana de ingenieros. */}
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1">
+              <ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />
+              <span className="font-mono text-[10px] tracking-wide text-cyan-200 uppercase">
+                Producto de IA revisado por ingenieros
+              </span>
+            </div>
+            <span className="font-mono text-[10px] tracking-wide text-neutral-400">
+              Trazabilidad a norma · Sin instalar nada
             </span>
           </motion.div>
         </div>
