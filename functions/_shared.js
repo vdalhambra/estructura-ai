@@ -155,9 +155,10 @@ export function clientIp(request) {
 // Gmail OAuth (refresh_token → access_token) + envío
 // ---------------------------------------------------------------------------
 
-/** Bandeja del agente (remitente). Igual default que el resto del proyecto. */
+/** Dirección pública del agente (remitente). Override en runtime con
+ * GMAIL_INBOX (Cloudflare → Settings → Variables). */
 export function inbox(env) {
-  return env.GMAIL_INBOX || 'se1seguridadestructural@gmail.com';
+  return env.GMAIL_INBOX || 'consultas@opicus.es';
 }
 
 /** ¿Hay credenciales Gmail mínimas configuradas? */

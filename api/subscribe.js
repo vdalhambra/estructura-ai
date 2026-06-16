@@ -10,13 +10,13 @@
  * Reutiliza las credenciales OAuth de Gmail existentes (no requiere ninguna
  * cuenta nueva). Configura en Vercel estas variables de entorno:
  *   GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN
- *   GMAIL_INBOX (opcional, def. se1seguridadestructural@gmail.com)
+ *   GMAIL_INBOX (opcional, def. consultas@opicus.es)
  *
  * Si faltan credenciales, responde status 'email_fallback' para que la UI
  * ofrezca el alta por correo (mailto) — la web nunca queda rota.
  */
 
-const INBOX = process.env.GMAIL_INBOX || 'se1seguridadestructural@gmail.com';
+const INBOX = process.env.GMAIL_INBOX || 'consultas@opicus.es';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Rate limit best-effort por instancia (efímero en serverless; para un

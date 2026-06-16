@@ -4,9 +4,11 @@
  * direcciones de correo ni textos por los componentes.
  */
 
-// Bandeja real que sondea el agente (FASE 5). Las consultas técnicas
-// llegan aquí; el polling las identifica, redacta y deja borrador.
-export const INBOX_AGENTE = 'se1seguridadestructural@gmail.com';
+// Dirección pública del agente (FASE 5). Las consultas técnicas llegan aquí;
+// Cloudflare Email Routing las reenvía al buzón Gmail que sondea el polling,
+// que las identifica, redacta y deja borrador (saliente desde esta misma
+// dirección vía alias 'Enviar como').
+export const INBOX_AGENTE = 'consultas@opicus.es';
 
 // Contacto humano de la empresa (no automatizado).
 export const CONTACTO_EMPRESA = 'info@seguridadestructural.com';
