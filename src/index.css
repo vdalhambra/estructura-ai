@@ -9,14 +9,13 @@
 }
 
 /*
-  Color base ("ink"). Antonio y Victor veían la web demasiado oscura (negro
-  puro #000). Subimos la luminosidad a un azul-pizarra oscuro manteniendo la
-  identidad cian/índigo. Punto único y reversible: para volver al negro puro,
-  poner --ink: #000. Para aclarar/oscurecer más, mover este valor.
-  (PROMPT 08, Tarea 3 — pendiente de visto bueno de Antonio/Victor.)
+  Color base ("ink"). Decisión de Victor (2026-06-16): la web le gusta como
+  quedó y el fondo se queda NEGRO PURO como estaba originalmente. Se revierte
+  el azul-pizarra que se había probado en PROMPT 08. Punto único y reversible:
+  para volver a aclarar, mover este valor (p. ej. #0c1322 azul-pizarra).
 */
 :root {
-  --ink: #0c1322;
+  --ink: #000;
 }
 
 html {
