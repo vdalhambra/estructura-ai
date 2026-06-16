@@ -10,9 +10,10 @@
 // dirección vía alias 'Enviar como').
 export const INBOX_AGENTE = 'consultas@opicus.es';
 
-// Contacto humano de soporte al cliente (no automatizado). Buzón compartido
-// por el equipo (Rodrigo/Antonio/Miriam). Distinto de consultas@ (el agente).
-export const CONTACTO_EMPRESA = 'info@opicus.es';
+// Contacto humano de soporte al cliente (no automatizado). De momento la
+// dirección operativa de la empresa; cambiará a info@opicus.es cuando exista
+// la cuenta de soporte compartida (aplazada). Distinto de consultas@ (el agente).
+export const CONTACTO_EMPRESA = 'info@seguridadestructural.com';
 
 export const MARCA = 'Opicus';
 export const EMPRESA = 'Seguridad Estructural SL';
