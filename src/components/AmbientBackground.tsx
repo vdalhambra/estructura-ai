@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'motion/react';
+import { motion, useMotionValue, useSpring, useTransform, useScroll, useReducedMotion } from 'motion/react';
 
 /**
  * Fondo ambiental reactivo al ratón: un halo de luz fría que sigue el
@@ -15,6 +15,18 @@ export default function AmbientBackground() {
 
   const left = useTransform(sx, (v) => `${v * 100}%`);
   const top = useTransform(sy, (v) => `${v * 100}%`);
+
+  // Aclarado sutil al hacer scroll: de negro puro (arriba) a un azul-pizarra
+  // oscuro (abajo). Sigue siendo tema oscuro, así que el texto claro y las
+  // tarjetas mantienen contraste sin necesidad de invertir colores. El fondo
+  // es fijo y todas las secciones son transparentes encima, de modo que toda
+  // la página se aclara de forma coherente a medida que se baja.
+  const { scrollYProgress } = useScroll();
+  const bg = useTransform(
+    scrollYProgress,
+    [0, 0.55, 1],
+    ['rgb(0,0,0)', 'rgb(10,18,32)', 'rgb(15,27,50)'],
+  );
 
   useEffect(() => {
     // En táctil no hay hover y el halo grande con blur es caro; y con
@@ -34,7 +46,7 @@ export default function AmbientBackground() {
   }, [mx, my, reduced]);
 
   return (
-    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-[var(--ink)] pointer-events-none">
+    <motion.div aria-hidden style={{ backgroundColor: bg }} className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
       {/* Rejilla técnica tenue */}
       <div
         className="absolute inset-0 opacity-[0.07]"
@@ -63,6 +75,6 @@ export default function AmbientBackground() {
       />
       {/* Viñeta suave (no oscurece tanto los bordes como antes) */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_62%,rgba(0,0,0,0.55)_100%)]" />
-    </div>
+    </motion.div>
   );
 }
