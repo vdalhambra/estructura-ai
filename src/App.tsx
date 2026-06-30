@@ -54,7 +54,7 @@ export default function App() {
   useDeepLinkScroll();
   return (
     <div
-      style={{ background: 'linear-gradient(180deg, #000000 0%, #0a1020 35%, #16223c 70%, #243154 100%)' }}
+      style={{ background: 'linear-gradient(180deg, #000000 0%, #080e1a 38%, #121d33 72%, #1b2740 100%)' }}
       className="min-h-screen text-neutral-100 selection:bg-cyan-500/20 selection:text-cyan-200 font-sans relative antialiased isolate"
     >
       <AmbientBackground />
