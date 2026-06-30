@@ -1,22 +1,27 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Check, Loader2, ArrowRight, Mail, PartyPopper } from 'lucide-react';
-import { suscribir, emailValido, mailtoAlta, mailtoConsulta, type SubscribeResult } from '../lib/subscribe';
-import { INBOX_AGENTE } from '../lib/config';
+import { Check, Loader2, ArrowRight, Mail, PartyPopper, Lock } from 'lucide-react';
+import { suscribir, emailValido, mailtoAlta, type SubscribeResult } from '../lib/subscribe';
+import { SUBSCRIBE_URL } from '../lib/config';
 import { track } from '../lib/analytics';
+import PrimeraConsulta from './PrimeraConsulta';
+
+// Mientras no haya pasarela (SUBSCRIBE_URL === '#'), el plan de pago se muestra
+// sombreado y no accesible. Al fijar el Stripe Payment Link se reactiva solo.
+const PAGO_ACTIVO = SUBSCRIBE_URL !== '#';
 
 const ROLES = ['Arquitecto/a', 'Ingeniería / consultora', 'Constructora / promotora', 'Estudiante', 'Otro'];
 
 const BETA_FEATURES = [
   'Consultas técnicas por correo',
-  'Memoria de cálculo con cita a norma',
+  'Respuesta técnica citada a norma',
   'Nivel de confianza en cada respuesta',
-  'Revisión por un ingeniero',
+  'Revisión por un técnico',
 ];
 const PRO_FEATURES = [
   'Consultas ilimitadas y prioritarias',
   'Adjuntos (PDF, planos, DWG/DXF)',
-  'Memorias completas listas para visar',
+  'Memorias completas, trazables a norma',
   'Histórico y memoria por proyecto',
 ];
 
@@ -97,10 +102,18 @@ export default function Pricing() {
               </ul>
             </div>
 
-            <div className="p-6 rounded-2xl bg-neutral-950/50 border border-neutral-900">
+            <div
+              aria-disabled={!PAGO_ACTIVO}
+              className={`p-6 rounded-2xl bg-neutral-950/50 border border-neutral-900 ${
+                PAGO_ACTIVO ? '' : 'opacity-55 grayscale select-none pointer-events-none'
+              }`}
+            >
               <div className="flex items-center justify-between mb-4">
                 <span className="font-mono text-[10px] text-neutral-400 uppercase tracking-widest">Profesional</span>
-                <span className="font-mono text-[8px] px-2 py-0.5 rounded-full bg-neutral-900 text-neutral-500 border border-neutral-800">PRÓXIMAMENTE</span>
+                <span className="inline-flex items-center gap-1 font-mono text-[8px] px-2 py-0.5 rounded-full bg-neutral-900 text-neutral-500 border border-neutral-800">
+                  {!PAGO_ACTIVO && <Lock className="h-2.5 w-2.5" />}
+                  {PAGO_ACTIVO ? 'DISPONIBLE' : 'PRÓXIMAMENTE'}
+                </span>
               </div>
               <ul className="flex flex-col gap-2.5">
                 {PRO_FEATURES.map((f) => (
@@ -149,15 +162,7 @@ export default function Pricing() {
                         </p>
                       </>
                     )}
-                    <a
-                      href={mailtoConsulta(email)}
-                      onClick={() => track('primera_consulta_click')}
-                      className="group inline-flex w-fit items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-cyan-50 text-black font-sans font-semibold text-xs transition-all"
-                    >
-                      <Mail className="h-4 w-4" />
-                      Escribir a {INBOX_AGENTE}
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </a>
+                    <PrimeraConsulta email={email} />
                   </motion.div>
                 ) : status === 'fallback' ? (
                   <motion.div

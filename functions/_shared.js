@@ -156,9 +156,11 @@ export function clientIp(request) {
 // ---------------------------------------------------------------------------
 
 /** Dirección pública del agente (remitente). Override en runtime con
- * GMAIL_INBOX (Cloudflare → Settings → Variables). */
+ * GMAIL_INBOX (Cloudflare → Settings → Variables). Se sanea de BOM /
+ * caracteres de ancho cero / espacios que algún secret pudo arrastrar al
+ * pegarse (un correo nunca lleva espacios). */
 export function inbox(env) {
-  return env.GMAIL_INBOX || 'consultas@opicus.es';
+  return (env.GMAIL_INBOX || 'consultas@opicus.es').replace(/[﻿​\s]/g, '');
 }
 
 /** ¿Hay credenciales Gmail mínimas configuradas? */
@@ -255,5 +257,11 @@ export async function d1All(env, sql, params = []) {
 // ---------------------------------------------------------------------------
 
 export function baseUrl(env) {
-  return (env.PUBLIC_BASE_URL || 'https://opicus.es').replace(/\/+$/, '');
+  // Sanea BOM / ancho cero / espacios que un secret pudo arrastrar al pegarse:
+  // un BOM al inicio rompe el esquema de la URL y hace que el boton del correo
+  // (href) no navegue, aunque el enlace pegado a mano si funcione.
+  return (env.PUBLIC_BASE_URL || 'https://opicus.es')
+    .replace(/^[﻿​\s]+/, '')
+    .trim()
+    .replace(/\/+$/, '');
 }

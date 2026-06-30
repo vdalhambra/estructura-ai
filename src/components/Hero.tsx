@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import StructuralCanvas from './StructuralCanvas';
 import { track } from '../lib/analytics';
+import { DISCLAIMER } from '../lib/config';
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -36,7 +37,7 @@ export default function Hero() {
               <span className="absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full bg-cyan-400 opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-cyan-400" />
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-cyan-300">Acceso Beta abierto</span>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-cyan-300">Beta abierta · plazas limitadas</span>
           </motion.div>
 
           <motion.h1
@@ -53,11 +54,10 @@ export default function Hero() {
             {...fade(0.16)}
             className="font-sans text-sm sm:text-base text-neutral-300 leading-relaxed max-w-lg mt-6"
           >
-            Envía tu consulta a una dirección de correo y recibe una memoria de cálculo
-            con el artículo de norma citado, el número concreto y el nivel de confianza.
-            La respuesta la genera una <span className="text-white">inteligencia artificial</span> y
-            la <span className="text-white">revisa y firma un ingeniero</span> antes
-            de salir. Conforme a CTE, Código Estructural y Eurocódigos.
+            Escribe tu duda a un correo y recibe una respuesta con el artículo de norma citado,
+            el dato concreto y un nivel de confianza. La redacta una <span className="text-white">inteligencia
+            artificial</span> sobre normativa oficial y la <span className="text-white">revisa un técnico</span> antes
+            de enviártela. Sin software, sin instalar nada.
           </motion.p>
 
           <motion.div {...fade(0.24)} className="flex flex-wrap items-center gap-3 mt-8">
@@ -69,25 +69,29 @@ export default function Hero() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
             <button
-              onClick={() => { track('cta_hero_como_funciona'); scrollTo('como-funciona'); }}
+              onClick={() => { track('cta_hero_ejemplo'); scrollTo('ejemplo'); }}
               className="px-6 py-3 rounded-full border border-white/15 hover:border-white/40 text-white font-sans font-medium text-sm transition-all duration-300 backdrop-blur-sm"
             >
-              Cómo funciona
+              Ver un ejemplo
             </button>
           </motion.div>
 
           <motion.div {...fade(0.32)} className="flex flex-col gap-2.5 mt-7">
             {/* Claim de transparencia (requisito de la normativa de IA): debe
-                quedar claro que es IA con revisión humana de ingenieros. */}
+                quedar claro que es IA asistida por un técnico, sin validez
+                oficial. Disclaimer completo justo debajo (fuente: config.DISCLAIMER). */}
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1">
               <ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />
               <span className="font-mono text-[10px] tracking-wide text-cyan-200 uppercase">
-                Producto de IA revisado por ingenieros
+                Respuesta asistida por un técnico
               </span>
             </div>
             <span className="font-mono text-[10px] tracking-wide text-neutral-400">
               Trazabilidad a norma · Sin instalar nada
             </span>
+            <p className="font-sans text-[11px] leading-relaxed text-neutral-500 max-w-md mt-1">
+              {DISCLAIMER}
+            </p>
           </motion.div>
         </div>
       </div>

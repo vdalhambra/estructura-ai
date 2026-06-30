@@ -12,8 +12,8 @@ const VALUES = [
   },
   {
     icon: UserCheck,
-    title: 'IA revisada por un ingeniero',
-    desc: 'La respuesta la genera una inteligencia artificial sobre nuestra base documental y un ingeniero la revisa y firma antes de enviarla. Nunca sale nada sin su visto bueno.',
+    title: 'IA con supervisión de un técnico',
+    desc: 'La respuesta la genera una inteligencia artificial sobre nuestra base documental y un técnico la revisa antes de enviarla. Nunca sale nada sin su visto bueno.',
   },
   {
     icon: BookMarked,
@@ -53,8 +53,8 @@ export default function Features() {
             Rigor de ingeniería, velocidad de un correo.
           </h2>
           <p className="font-sans text-sm text-neutral-400 mt-5 leading-relaxed max-w-lg">
-            Cada respuesta se apoya en una base documental de normativa oficial y la firma
-            un ingeniero. Datos trazables a su fuente, nunca respuestas improvisadas.
+            Cada respuesta se apoya en una base documental de normativa oficial y la supervisa
+            un técnico. Datos trazables a su fuente, nunca respuestas improvisadas.
           </p>
         </motion.div>
 

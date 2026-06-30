@@ -49,16 +49,52 @@ export function mailtoAlta(p: SubscribePayload): string {
   return `mailto:${INBOX_AGENTE}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
 }
 
-export function mailtoConsulta(email?: string): string {
-  const asunto = 'Consulta técnica estructural';
-  const cuerpo = [
+const CONSULTA_ASUNTO = 'Consulta técnica estructural';
+
+function consultaCuerpo(email?: string): string {
+  return [
     'Hola, tengo una consulta técnica:',
     '',
     '(Describe aquí tu caso: material, geometría, esfuerzos, normativa de referencia...)',
     '',
     email ? `— Enviado desde ${email}` : '',
   ].filter(Boolean).join('\n');
-  return `mailto:${INBOX_AGENTE}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+}
+
+export function mailtoConsulta(email?: string): string {
+  return `mailto:${INBOX_AGENTE}?subject=${encodeURIComponent(CONSULTA_ASUNTO)}&body=${encodeURIComponent(consultaCuerpo(email))}`;
+}
+
+/**
+ * Enlace de "redactar" directo a Gmail web. La mayoría de usuarios de la beta
+ * leen su correo en Gmail; un mailto: abre el cliente de correo PREDETERMINADO
+ * del SO (con frecuencia uno que el usuario no usa ni tiene configurado), de
+ * ahí el "me abre un correo que no es el mío". Este enlace abre la ventana de
+ * redacción de Gmail ya con destinatario, asunto y cuerpo prerrellenados.
+ */
+export function gmailComposeConsulta(email?: string): string {
+  const params = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: INBOX_AGENTE,
+    su: CONSULTA_ASUNTO,
+    body: consultaCuerpo(email),
+  });
+  return `https://mail.google.com/mail/?${params.toString()}`;
+}
+
+/**
+ * Enlace de "redactar" a Outlook/Hotmail web (el otro gran webmail). Cubre a
+ * quien no usa Gmail ni un cliente de escritorio. Para cualquier otro proveedor
+ * queda el camino universal: copiar la dirección y escribir desde su bandeja.
+ */
+export function outlookComposeConsulta(email?: string): string {
+  const params = new URLSearchParams({
+    to: INBOX_AGENTE,
+    subject: CONSULTA_ASUNTO,
+    body: consultaCuerpo(email),
+  });
+  return `https://outlook.live.com/mail/0/deeplink/compose?${params.toString()}`;
 }
 
 /**

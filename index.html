@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- Fuente (preconnect + link, no @import: evita bloqueo de render) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,7 +14,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" />
 
     <title>Opicus — Cálculo de estructuras resuelto por correo</title>
-    <meta name="description" content="Opicus: consultoría de cálculo estructural por correo electrónico. Memorias de cálculo citadas a CTE, Código Estructural y Eurocódigos, revisadas por un ingeniero. Un producto de Seguridad Estructural SL." />
+    <meta name="description" content="Opicus: consultoría de cálculo estructural por correo. Envía tu duda y recibe una respuesta con el artículo de norma citado (CTE, Código Estructural, EHE-08, EAE, Eurocódigos), el dato concreto y un nivel de confianza, revisada por un técnico. Acceso Beta gratuito. Un producto de Seguridad Estructural SL." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://opicus.es/" />
 
@@ -21,13 +23,45 @@
     <meta property="og:site_name" content="Opicus" />
     <meta property="og:url" content="https://opicus.es/" />
     <meta property="og:title" content="Opicus — Cálculo de estructuras por correo" />
-    <meta property="og:description" content="Envía tu consulta por correo y recibe una memoria de cálculo citada a norma y revisada por un ingeniero. Acceso Beta gratuito." />
+    <meta property="og:description" content="Envía tu consulta por correo y recibe una respuesta con la norma citada, el dato concreto y el nivel de confianza, revisada por un técnico. Acceso Beta gratuito." />
     <meta property="og:image" content="https://opicus.es/og.png" />
     <meta property="og:locale" content="es_ES" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Opicus — Cálculo de estructuras por correo" />
-    <meta name="twitter:description" content="Memorias de cálculo citadas a norma y revisadas por un ingeniero. Acceso Beta gratuito." />
+    <meta name="twitter:description" content="Respuestas de cálculo estructural citadas a norma y revisadas por un técnico. Acceso Beta gratuito." />
     <meta name="twitter:image" content="https://opicus.es/og.png" />
+
+    <!-- Datos estructurados: entidad de marca Opicus (señal SEO) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://opicus.es/#website",
+          "url": "https://opicus.es/",
+          "name": "Opicus",
+          "description": "Consultoría de cálculo estructural por correo electrónico, citada a norma y revisada por un técnico.",
+          "inLanguage": "es-ES",
+          "publisher": { "@id": "https://opicus.es/#organization" }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://opicus.es/#organization",
+          "name": "Opicus",
+          "url": "https://opicus.es/",
+          "logo": "https://opicus.es/logo.png",
+          "image": "https://opicus.es/og.png",
+          "description": "Opicus resuelve consultas de cálculo de estructuras por correo electrónico: respuestas citadas a CTE, Código Estructural, EHE-08, EAE y Eurocódigos, generadas por IA y revisadas por un técnico. Un producto de Seguridad Estructural SL.",
+          "parentOrganization": {
+            "@type": "Organization",
+            "name": "Seguridad Estructural SL",
+            "url": "https://www.seguridadestructural.com/"
+          }
+        }
+      ]
+    }
+    </script>
 
     <!-- Analítica (opcional, sin cookies). Para activar la medición de conversión,
          descomenta y pon tu dominio (Plausible) o tu ID (GA4). track() de
@@ -36,6 +70,11 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Opicus — Cálculo de estructuras resuelto por correo</h1>
+      <p>Opicus resuelve consultas de cálculo estructural por correo electrónico: respuestas citadas a CTE, Código Estructural, EHE-08, EAE y Eurocódigos, generadas por inteligencia artificial y revisadas por un técnico antes de enviarse. Un producto de Seguridad Estructural SL.</p>
+      <p>Para solicitar tu acceso Beta, activa JavaScript o escríbenos a consultas@opicus.es.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -18,6 +18,14 @@ export const CONTACTO_EMPRESA = 'info@seguridadestructural.com';
 export const MARCA = 'Opicus';
 export const EMPRESA = 'Seguridad Estructural SL';
 
+// Aviso legal sobre el alcance de las respuestas. Fuente única de verdad: se
+// usa en la web (Hero + footer) y debe coincidir con el pie de los correos y
+// PDF de respuesta técnica del agente. Texto fijado por el Chairman (24-jun).
+export const DISCLAIMER =
+  'Respuesta asistida por un técnico. En ningún caso tiene validez como ' +
+  'certificado o informe oficial. En caso de requerir documentación ' +
+  'certificada contactar con info@seguridadestructural.com.';
+
 // Base del backend de suscripción. En local/desarrollo y en el túnel se
 // sirve desde el mismo origen (''). En un host estático (GitHub Pages)
 // se puede apuntar a un backend externo vía VITE_API_BASE.

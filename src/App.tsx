@@ -2,12 +2,16 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Mail, ArrowUpRight } from 'lucide-react';
 import AmbientBackground from './components/AmbientBackground';
+import BrandMark from './components/BrandMark';
 import Hero from './components/Hero';
+import Ejemplo from './components/Ejemplo';
 import HowItWorks from './components/HowItWorks';
 import Features from './components/Features';
+import Diferenciacion from './components/Diferenciacion';
+import FAQ from './components/FAQ';
 import Pricing from './components/Pricing';
 import Suscripcion from './components/Suscripcion';
-import { MARCA, EMPRESA, CONTACTO_EMPRESA, INBOX_AGENTE, NORMATIVA } from './lib/config';
+import { MARCA, EMPRESA, CONTACTO_EMPRESA, INBOX_AGENTE, NORMATIVA, DISCLAIMER } from './lib/config';
 import { track } from './lib/analytics';
 
 function scrollTo(id: string) {
@@ -39,8 +43,10 @@ function useDeepLinkScroll() {
 }
 
 const NAV = [
+  { id: 'ejemplo', label: 'Ejemplo' },
   { id: 'como-funciona', label: 'Cómo funciona' },
   { id: 'servicio', label: 'El servicio' },
+  { id: 'faq', label: 'FAQ' },
 ];
 
 export default function App() {
@@ -54,7 +60,7 @@ export default function App() {
       <header className="sticky top-0 z-50 bg-[var(--ink)]/80 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
           <button onClick={() => scrollTo('top')} aria-label={`${MARCA} — inicio`} className="flex items-center gap-2.5 group">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-cyan-400 to-indigo-500 text-black font-display font-black text-[11px]">O</span>
+            <BrandMark className="h-7 w-7 transition-transform duration-300 group-hover:scale-105" />
             <span className="font-display font-extrabold text-sm tracking-tight text-white">{MARCA}</span>
           </button>
 
@@ -77,8 +83,10 @@ export default function App() {
 
       <main id="top" className="relative z-10">
         <Hero />
+        <Ejemplo />
         <HowItWorks />
         <Features />
+        <Diferenciacion />
 
         {/* Marquee de normativa */}
         <section className="py-10 border-y border-white/5 overflow-hidden">
@@ -113,6 +121,7 @@ export default function App() {
         </section>
 
         <Pricing />
+        <FAQ />
         <Suscripcion />
       </main>
 
@@ -121,13 +130,13 @@ export default function App() {
         <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12">
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-cyan-400 to-indigo-500 text-black font-display font-black text-[11px]">O</span>
+              <BrandMark className="h-7 w-7" />
               <span className="font-display font-extrabold text-white text-sm">{MARCA}</span>
             </div>
             <p className="text-xs text-neutral-400 max-w-sm leading-relaxed">
               Consultoría de cálculo estructural por correo. Producto de inteligencia
-              artificial con respaldo en normativa oficial y <span className="text-neutral-200">revisión
-              de un ingeniero</span> en cada respuesta. Un producto de {EMPRESA}.
+              artificial con respaldo en normativa oficial y <span className="text-neutral-200">supervisión
+              de un técnico</span> en cada respuesta. Un producto de {EMPRESA}.
             </p>
           </div>
 
@@ -145,6 +154,11 @@ export default function App() {
               © 2026 {EMPRESA}
             </span>
           </div>
+        </div>
+        <div className="max-w-5xl mx-auto mt-12 pt-8 border-t border-white/5">
+          <p className="text-[11px] leading-relaxed text-neutral-500 max-w-3xl">
+            {DISCLAIMER}
+          </p>
         </div>
       </footer>
     </div>

@@ -1,10 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 34 188 188" width="256" height="256" fill="none">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="brandV" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#22d3ee"/>
       <stop offset="1" stop-color="#6366f1"/>
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="8" fill="url(#g)"/>
-  <text x="16" y="23" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="800" text-anchor="middle" fill="#000">O</text>
+  <mask id="ap" maskUnits="userSpaceOnUse">
+    <polygon points="128.00,50.00 195.55,89.00 195.55,167.00 128.00,206.00 60.45,167.00 60.45,89.00" fill="#fff" stroke="#fff" stroke-width="30" stroke-linejoin="round"/>
+    <polygon points="128.00,87.00 163.51,107.50 163.51,148.50 128.00,169.00 92.49,148.50 92.49,107.50" fill="none" stroke="#000" stroke-width="15" stroke-linejoin="round"/>
+    <circle cx="128.0" cy="128.0" r="12.5" fill="#fff"/>
+  </mask>
+  <polygon points="128.00,50.00 195.55,89.00 195.55,167.00 128.00,206.00 60.45,167.00 60.45,89.00" fill="url(#brandV)" stroke="url(#brandV)" stroke-width="30" stroke-linejoin="round" mask="url(#ap)"/>
+
 </svg>

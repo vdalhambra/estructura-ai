@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, Mail, ShieldCheck, Sparkles, Lock } from 'lucide-react';
 import { SUBSCRIBE_URL, INBOX_AGENTE } from '../lib/config';
 import { track } from '../lib/analytics';
 
@@ -14,8 +14,8 @@ const VENTAJAS = [
   },
   {
     icon: ShieldCheck,
-    title: 'Memorias listas para visar',
-    desc: 'Memorias de cálculo completas, con cada dato citado a su artículo de norma y revisadas por un ingeniero.',
+    title: 'Memorias completas y trazables',
+    desc: 'Memorias de cálculo completas, con cada dato citado a su artículo de norma y revisadas por un técnico.',
   },
   {
     icon: Sparkles,
@@ -49,7 +49,7 @@ export default function Suscripcion() {
           <p className="font-sans text-sm text-neutral-400 leading-relaxed mt-4 max-w-lg">
             ¿Se te ha acabado la beta o necesitas más? El plan Profesional mantiene tu
             ventanilla de cálculo estructural por correo abierta, con consultas ilimitadas y
-            memorias listas para visar. Sin software, sin instalar nada.
+            memorias completas y trazables a norma. Sin software, sin instalar nada.
           </p>
         </motion.div>
 
@@ -78,27 +78,42 @@ export default function Suscripcion() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.6 }}
-          className="flex flex-col items-start gap-4 p-6 sm:p-8 rounded-2xl bg-gradient-to-b from-cyan-950/20 to-neutral-950/60 border border-cyan-500/25 relative overflow-hidden"
+          aria-disabled={!pasarelaActiva}
+          className={`flex flex-col items-start gap-4 p-6 sm:p-8 rounded-2xl bg-gradient-to-b from-cyan-950/20 to-neutral-950/60 border border-cyan-500/25 relative overflow-hidden ${
+            pasarelaActiva ? '' : 'opacity-60 grayscale'
+          }`}
         >
           <div className="absolute -top-24 -right-24 h-48 w-48 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
           <div className="relative flex flex-col gap-1">
             <span className="font-mono text-[10px] text-cyan-300 uppercase tracking-widest">Profesional</span>
             <p className="font-sans text-sm text-neutral-300 leading-relaxed max-w-md">
-              Activa tu suscripción y recupera el acceso al instante.
+              {pasarelaActiva
+                ? 'Activa tu suscripción y recupera el acceso al instante.'
+                : 'Los planes de pago aún no están abiertos.'}
             </p>
           </div>
-          <a
-            href={href}
-            onClick={() => track('cta_suscripcion', { pasarela_activa: pasarelaActiva })}
-            className="group relative inline-flex w-fit items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-cyan-50 text-black font-sans font-semibold text-sm transition-all duration-300 hover:shadow-[0_0_40px_-5px_rgba(34,211,238,0.5)]"
-          >
-            {pasarelaActiva ? 'Suscribirme al plan Profesional' : 'Solicitar suscripción por correo'}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </a>
+          {pasarelaActiva ? (
+            <a
+              href={href}
+              onClick={() => track('cta_suscripcion', { pasarela_activa: true })}
+              className="group relative inline-flex w-fit items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-cyan-50 text-black font-sans font-semibold text-sm transition-all duration-300 hover:shadow-[0_0_40px_-5px_rgba(34,211,238,0.5)]"
+            >
+              Suscribirme al plan Profesional
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+          ) : (
+            <span
+              aria-disabled="true"
+              className="relative inline-flex w-fit items-center gap-2 px-6 py-3 rounded-full bg-neutral-800/70 text-neutral-400 font-sans font-semibold text-sm border border-neutral-700/60 cursor-not-allowed select-none pointer-events-none"
+            >
+              <Lock className="h-4 w-4" />
+              Planes de pago — próximamente
+            </span>
+          )}
           {!pasarelaActiva && (
             <p className="relative font-mono text-[9px] text-neutral-600 leading-relaxed">
-              {/* PLACEHOLDER: sustituir SUBSCRIBE_URL en lib/config.ts por el Stripe Payment Link cuando exista. */}
-              La pasarela de pago llegará pronto; mientras tanto, gestionamos el alta por correo.
+              {/* PLACEHOLDER: al fijar SUBSCRIBE_URL (Stripe Payment Link) en lib/config.ts, el plan se activa solo. */}
+              Estamos por abrir la suscripción. Hasta pasar a producción, los planes no están disponibles.
             </p>
           )}
         </motion.div>

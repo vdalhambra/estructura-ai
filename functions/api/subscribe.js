@@ -28,6 +28,7 @@ import {
   d1Disponible,
   d1Run,
   baseUrl,
+  inbox,
 } from '../_shared.js';
 
 export async function onRequestOptions() {
@@ -118,11 +119,12 @@ export async function onRequestPost(context) {
 
     // Enlace de confirmación (doble opt-in) hacia el USUARIO.
     const enlace = `${baseUrl(env)}/api/confirmar?token=${encodeURIComponent(token)}`;
+    const consultas = inbox(env);
     await enviarEmail(env, {
       to: email,
       asunto: 'Confirma tu alta en Opicus',
-      texto: textoConfirmacion(enlace, plan),
-      htmlBody: htmlConfirmacion(enlace, plan, baseUrl(env)),
+      texto: textoConfirmacion(enlace, plan, consultas),
+      htmlBody: htmlConfirmacion(enlace, plan, baseUrl(env), consultas),
     });
 
     return json(
@@ -151,7 +153,7 @@ function planNombre(plan) {
   return plan === 'pro' ? 'Profesional' : 'Beta';
 }
 
-function textoConfirmacion(enlace, plan) {
+function textoConfirmacion(enlace, plan, consultas) {
   return [
     'Hola,',
     '',
@@ -160,6 +162,8 @@ function textoConfirmacion(enlace, plan) {
     'Para confirmar tu alta, abre este enlace:',
     enlace,
     '',
+    `Una vez confirmes tu correo, ya podrás enviar tu primera consulta a ${consultas}.`,
+    '',
     'Si no has solicitado este alta, ignora este correo: no se activará nada.',
     '',
     '— Equipo Opicus',
@@ -167,7 +171,7 @@ function textoConfirmacion(enlace, plan) {
   ].join('\r\n');
 }
 
-function htmlConfirmacion(enlace, plan, base) {
+function htmlConfirmacion(enlace, plan, base, consultas) {
   // Plantilla de marca Opicus (tablas + estilos inline para compatibilidad con
   // Gmail/Outlook/Apple Mail), a juego con las plantillas del agente
   // (respuesta_no_cliente.html / aviso_beta_caducada.html).
@@ -234,6 +238,13 @@ function htmlConfirmacion(enlace, plan, base) {
                 </td>
               </tr>
             </table>
+          </td>
+        </tr>
+
+        <tr>
+          <td style="padding:6px 36px 4px 36px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#374151;text-align:center;">
+            En cuanto confirmes tu correo, ya podrás enviar tu primera consulta a
+            <a href="mailto:${consultas}" style="color:#0e7490;text-decoration:underline;font-weight:600;">${consultas}</a>.
           </td>
         </tr>
 

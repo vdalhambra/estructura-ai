@@ -19,8 +19,8 @@ const STEPS = [
   {
     icon: UserCheck,
     n: '03',
-    title: 'Un ingeniero revisa y responde',
-    desc: 'Un ingeniero del equipo revisa cada cálculo, lo valida y te responde en el mismo hilo. Ninguna respuesta sale sin pasar por sus manos.',
+    title: 'Un técnico revisa y responde',
+    desc: 'Un técnico del equipo revisa cada cálculo, lo valida y te responde en el mismo hilo. Por eso la respuesta no es inmediata: ninguna sale sin pasar por sus manos.',
   },
 ];
 
@@ -41,7 +41,7 @@ export default function HowItWorks() {
           </h2>
           <p className="font-sans text-sm text-neutral-400 mt-4 leading-relaxed">
             Tu canal de siempre, el correo, convertido en una ventanilla de cálculo estructural
-            con respaldo documental y revisión de ingeniería.
+            con respaldo documental y supervisión técnica.
           </p>
         </motion.div>
 
