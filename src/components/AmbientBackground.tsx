@@ -1,10 +1,16 @@
 import React, { useEffect } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, useScroll, useReducedMotion } from 'motion/react';
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'motion/react';
 
 /**
  * Fondo ambiental reactivo al ratón: un halo de luz fría que sigue el
  * puntero con inercia, sobre una rejilla técnica muy tenue y una viñeta.
  * Va detrás de todo el contenido (z negativo) y no captura eventos.
+ *
+ * El COLOR de fondo no se pinta aquí: este div es transparente para dejar ver
+ * el degradado vertical (negro arriba → azul-pizarra abajo) que vive en el
+ * contenedor raíz de App (a altura de TODO el documento). Así la página se
+ * aclara de verdad al bajar, con CSS puro y sin depender de JS. Aquí solo van
+ * las decoraciones (rejilla, halos, viñeta), todas semitransparentes.
  */
 export default function AmbientBackground() {
   const reduced = useReducedMotion();
@@ -15,18 +21,6 @@ export default function AmbientBackground() {
 
   const left = useTransform(sx, (v) => `${v * 100}%`);
   const top = useTransform(sy, (v) => `${v * 100}%`);
-
-  // Aclarado sutil al hacer scroll: de negro puro (arriba) a un azul-pizarra
-  // oscuro (abajo). Sigue siendo tema oscuro, así que el texto claro y las
-  // tarjetas mantienen contraste sin necesidad de invertir colores. El fondo
-  // es fijo y todas las secciones son transparentes encima, de modo que toda
-  // la página se aclara de forma coherente a medida que se baja.
-  const { scrollYProgress } = useScroll();
-  const bg = useTransform(
-    scrollYProgress,
-    [0, 0.5, 1],
-    ['rgb(0,0,0)', 'rgb(17,25,44)', 'rgb(37,49,75)'],
-  );
 
   useEffect(() => {
     // En táctil no hay hover y el halo grande con blur es caro; y con
@@ -46,7 +40,7 @@ export default function AmbientBackground() {
   }, [mx, my, reduced]);
 
   return (
-    <motion.div aria-hidden style={{ backgroundColor: bg }} className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
       {/* Rejilla técnica tenue */}
       <div
         className="absolute inset-0 opacity-[0.07]"
@@ -75,6 +69,6 @@ export default function AmbientBackground() {
       />
       {/* Viñeta suave (no oscurece tanto los bordes como antes) */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_62%,rgba(0,0,0,0.3)_100%)]" />
-    </motion.div>
+    </div>
   );
 }
