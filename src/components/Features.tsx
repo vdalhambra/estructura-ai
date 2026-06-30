@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Quote, UserCheck, BookMarked, Lock, Gauge, Inbox } from 'lucide-react';
+import { Quote, UserCheck, BookMarked, Lock, Calculator, Inbox } from 'lucide-react';
 import TiltCard from './TiltCard';
 
 const VALUES = [
@@ -21,9 +21,9 @@ const VALUES = [
     desc: 'CTE, Código Estructural, EHE-08 y EAE, con Eurocódigos de respaldo. La base documental manda sobre el modelo.',
   },
   {
-    icon: Gauge,
-    title: 'Dato concreto y confianza',
-    desc: 'Número exacto, no un rango ambiguo, y un nivel de confianza declarado: alto, medio o bajo.',
+    icon: Calculator,
+    title: 'Cálculo, no solo consulta',
+    desc: 'Cuando el caso lo permite, extrae la fórmula del artículo aplicable y la resuelve con tus datos. Número exacto y nivel de confianza declarado, no un rango ambiguo.',
   },
   {
     icon: Lock,

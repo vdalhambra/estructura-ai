@@ -150,13 +150,13 @@ export default function App() {
               {CONTACTO_EMPRESA} <ArrowUpRight className="h-3 w-3" />
             </a>
             <div className="h-px bg-white/5 w-full md:w-48 my-3" />
-            <span className="font-mono text-[9px] text-neutral-600 uppercase tracking-widest">
+            <span className="font-mono text-[9px] text-neutral-500 uppercase tracking-widest">
               © 2026 {EMPRESA}
             </span>
           </div>
         </div>
         <div className="max-w-5xl mx-auto mt-12 pt-8 border-t border-white/5">
-          <p className="text-[11px] leading-relaxed text-neutral-500 max-w-3xl">
+          <p className="text-[11px] leading-relaxed text-neutral-400 max-w-3xl">
             {DISCLAIMER}
           </p>
         </div>

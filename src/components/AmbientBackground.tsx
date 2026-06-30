@@ -24,8 +24,8 @@ export default function AmbientBackground() {
   const { scrollYProgress } = useScroll();
   const bg = useTransform(
     scrollYProgress,
-    [0, 0.55, 1],
-    ['rgb(0,0,0)', 'rgb(10,18,32)', 'rgb(15,27,50)'],
+    [0, 0.5, 1],
+    ['rgb(0,0,0)', 'rgb(17,25,44)', 'rgb(37,49,75)'],
   );
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export default function AmbientBackground() {
         style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.18) 0%, transparent 70%)' }}
       />
       {/* Viñeta suave (no oscurece tanto los bordes como antes) */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_62%,rgba(0,0,0,0.55)_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_62%,rgba(0,0,0,0.3)_100%)]" />
     </motion.div>
   );
 }

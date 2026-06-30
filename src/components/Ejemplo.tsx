@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowDown, ShieldCheck, BookMarked, Hash, Gauge, MessageCircleQuestion, Quote } from 'lucide-react';
+import { ArrowDown, ShieldCheck, BookMarked, Calculator, Gauge, MessageCircleQuestion, Quote } from 'lucide-react';
 import BrandMark from './BrandMark';
 import { INBOX_AGENTE } from '../lib/config';
 
@@ -45,9 +45,9 @@ const ANATOMIA = [
     desc: 'El texto tal cual de la norma, citado entre comillas, para que lo verifiques tú mismo.',
   },
   {
-    icon: Hash,
-    title: 'El dato concreto',
-    desc: 'Un número, no un rango ambiguo. Resuelto con tu geometría cuando la das.',
+    icon: Calculator,
+    title: 'El cálculo resuelto',
+    desc: 'Extrae la fórmula del artículo y la resuelve con tus datos: un número, no un rango ambiguo.',
   },
   {
     icon: Gauge,

@@ -55,7 +55,7 @@ export default function Hero() {
             className="font-sans text-sm sm:text-base text-neutral-300 leading-relaxed max-w-lg mt-6"
           >
             Escribe tu duda a un correo y recibe una respuesta con el artículo de norma citado,
-            el dato concreto y un nivel de confianza. La redacta una <span className="text-white">inteligencia
+            el cálculo resuelto con tus datos y un nivel de confianza. La redacta una <span className="text-white">inteligencia
             artificial</span> sobre normativa oficial y la <span className="text-white">revisa un técnico</span> antes
             de enviártela. Sin software, sin instalar nada.
           </motion.p>
