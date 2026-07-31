@@ -111,7 +111,9 @@ function Cell({ data, accent }: { data: Estado; accent?: boolean }) {
   return (
     <div className={`flex items-start gap-2.5 px-4 py-4 ${accent ? 'bg-cyan-500/[0.03]' : ''}`}>
       <Badge kind={data.kind} />
-      <span className={`font-sans text-[11px] leading-relaxed ${accent ? 'text-neutral-300' : 'text-neutral-500'}`}>
+      {/* La nota de texto se oculta en móvil: allí basta el check/✗ como
+          comparación visual. En escritorio (sm+) se muestra completa. */}
+      <span className={`hidden sm:block font-sans text-[11px] leading-relaxed ${accent ? 'text-neutral-300' : 'text-neutral-500'}`}>
         {data.note}
       </span>
     </div>
@@ -120,7 +122,7 @@ function Cell({ data, accent }: { data: Estado; accent?: boolean }) {
 
 export default function Diferenciacion() {
   return (
-    <section className="py-20 sm:py-28">
+    <section id="por-que" className="py-14 sm:py-28 scroll-mt-24">
       <div className="max-w-5xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

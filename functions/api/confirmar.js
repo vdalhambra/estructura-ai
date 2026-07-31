@@ -63,9 +63,13 @@ export async function onRequestGet(context) {
       return html(paginaError(consultas), { status: 409 });
     }
 
+    // Se anula el token_confirmacion al confirmar: es de un solo uso y no debe
+    // quedar persistido (si la base se filtrara, un token vivo permitiría
+    // "confirmar" altas ajenas). Un segundo clic en el enlace ya usado cae en
+    // paginaError, cuyo texto contempla el caso ("ya se usó").
     const upd = await env.DB.prepare(
       `UPDATE altas
-          SET estado = 'confirmada', confirmada_ts = ?
+          SET estado = 'confirmada', confirmada_ts = ?, token_confirmacion = NULL
         WHERE id = ? AND estado = 'pendiente_confirmacion'`,
     )
       .bind(Date.now(), alta.id)
@@ -294,7 +298,7 @@ function htmlBienvenida(consultas, base) {
                   </table>
                   <div style="font-family:'JetBrains Mono','Courier New',monospace;font-size:11px;line-height:1.8;color:#71717a;padding-top:18px;">
                     <a href="${base}" target="_blank" style="color:#22d3ee;text-decoration:none;">${base}</a><br>
-                    <a href="mailto:info@seguridadestructural.com" style="color:#a1a1aa;text-decoration:none;">info@seguridadestructural.com</a>
+                    <a href="mailto:info@opicus.es" style="color:#a1a1aa;text-decoration:none;">info@opicus.es</a>
                   </div>
                   <div style="border-top:1px solid #27272a;margin-top:18px;padding-top:14px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;color:#52525b;">
                     Mensaje automático de alta. Tus datos se tratan de forma aislada y nunca se comparten.

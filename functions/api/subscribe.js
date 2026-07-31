@@ -2,15 +2,26 @@
  * /api/subscribe — alta de suscripción con doble opt-in (Cloudflare Pages Function).
  *
  * Contrato:
- *   POST body {email, nombre?, rol?, plan?}
- *   1. Valida el email y aplica rate-limit best-effort.
- *   2. INSERT en D1 tabla `altas` con estado='pendiente_confirmacion' y un
- *      token_confirmacion aleatorio.
+ *   POST body {email, nombre?, rol?, plan?, politica_version?}
+ *   1. Valida el email y aplica rate-limit best-effort por IP + cap
+ *      persistente por email destino (anti mail-bombing, ver abajo).
+ *   2. INSERT en D1 tabla `altas` con estado='pendiente_confirmacion', un
+ *      token_confirmacion aleatorio y la politica_version aceptada.
  *   3. ENVÍA al USUARIO un correo (Gmail OAuth) con el enlace
  *      {PUBLIC_BASE_URL}/api/confirmar?token=...
  *   4. -> 200 {ok:true, status:"pendiente_confirmacion", message}
  *
  *   Si faltan credenciales Gmail -> 200 {ok:false, status:"email_fallback"}.
+ *
+ * Anti mail-bombing: el rate-limit en memoria es por isolate (efímero), así
+ * que además se aplica un cap PERSISTENTE en D1: máximo 3 correos de
+ * confirmación por email destino cada 24 h (columnas envios_24h /
+ * envios_24h_ts de `altas`, sumadas por email). Alcanzado el cap se devuelve
+ * el MISMO mensaje genérico de éxito sin enviar nada, para no filtrar
+ * información sobre qué direcciones existen o están capadas.
+ *
+ * OJO: requiere la migración 2026-07-07 de schema.sql (politica_version,
+ * envios_24h, envios_24h_ts) aplicada ANTES de desplegar esta versión.
  *
  * CORS permisivo (endpoint público, lo llama el navegador).
  */
@@ -30,6 +41,18 @@ import {
   baseUrl,
   inbox,
 } from '../_shared.js';
+
+// Cap persistente de correos de confirmación por email destino.
+const MAX_CONFIRMACIONES_24H = 3;
+const VENTANA_ENVIOS_MS = 86_400_000; // 24 h
+
+// Copia única del mensaje de éxito: se devuelve igual tanto si se envió el
+// correo como si el email está capado (sin filtrar información).
+const RESPUESTA_OK = {
+  ok: true,
+  status: 'pendiente_confirmacion',
+  message: 'Te hemos enviado un correo para confirmar tu alta. Revisa tu bandeja (y la carpeta de spam).',
+};
 
 export async function onRequestOptions() {
   return preflight();
@@ -58,6 +81,7 @@ export async function onRequestPost(context) {
   const nombre = (body?.nombre || '').slice(0, 120);
   const rol = (body?.rol || '').slice(0, 60);
   const plan = body?.plan === 'pro' ? 'pro' : 'beta';
+  const politicaVersion = String(body?.politica_version || '').slice(0, 20);
 
   if (!EMAIL_RE.test(email)) {
     return json(
@@ -87,33 +111,61 @@ export async function onRequestPost(context) {
   const ahora = Date.now();
 
   try {
+    // Cap persistente anti mail-bombing: suma los correos de confirmación ya
+    // enviados a este email dentro de su ventana de 24 h (todas las filas del
+    // email, incluidas las consumidas). El rate-limit en memoria no basta:
+    // cada isolate arranca de cero.
+    const ventanaInicio = ahora - VENTANA_ENVIOS_MS;
+    const agg = await env.DB.prepare(
+      `SELECT COALESCE(SUM(envios_24h), 0) AS enviados
+         FROM altas
+        WHERE email = ? AND envios_24h_ts > ?`,
+    )
+      .bind(email, ventanaInicio)
+      .first();
+    if ((agg?.enviados || 0) >= MAX_CONFIRMACIONES_24H) {
+      // Misma respuesta genérica de éxito: no se escribe ni se envía nada,
+      // pero el llamante no puede distinguirlo (no filtramos el cap).
+      return json(RESPUESTA_OK, { status: 200, cors: true });
+    }
+
     // INSERT del alta pendiente de confirmación. Si el correo ya tiene un alta
     // sin consumir, reciclamos esa fila (refrescamos token y datos) para no
     // acumular duplicados ni filtrar a la UI si alguien reintenta.
     const existente = await env.DB.prepare(
-      `SELECT id, estado FROM altas WHERE email = ? AND estado != 'consumida' ORDER BY creada_ts DESC LIMIT 1`,
+      `SELECT id, estado, envios_24h, envios_24h_ts
+         FROM altas
+        WHERE email = ? AND estado != 'consumida'
+        ORDER BY creada_ts DESC LIMIT 1`,
     )
       .bind(email)
       .first();
 
     let idEnviado = id;
     if (existente) {
+      // Ventana de envíos de la fila reciclada: si sigue viva se incrementa
+      // el contador; si expiró (>24 h) se abre ventana nueva con 1 envío.
+      const ventanaViva = (existente.envios_24h_ts || 0) > ventanaInicio;
+      const envios = ventanaViva ? (existente.envios_24h || 0) + 1 : 1;
+      const enviosTs = ventanaViva ? existente.envios_24h_ts : ahora;
       idEnviado = existente.id;
       await d1Run(
         env,
         `UPDATE altas
             SET nombre = ?, rol = ?, plan = ?, estado = 'pendiente_confirmacion',
-                token_confirmacion = ?, creada_ts = ?, confirmada_ts = NULL
+                token_confirmacion = ?, creada_ts = ?, confirmada_ts = NULL,
+                politica_version = ?, envios_24h = ?, envios_24h_ts = ?
           WHERE id = ?`,
-        [nombre || null, rol || null, plan, token, ahora, existente.id],
+        [nombre || null, rol || null, plan, token, ahora, politicaVersion || null, envios, enviosTs, existente.id],
       );
     } else {
       await d1Run(
         env,
         `INSERT INTO altas
-            (id, email, nombre, rol, plan, estado, token_confirmacion, origen, creada_ts)
-          VALUES (?, ?, ?, ?, ?, 'pendiente_confirmacion', ?, 'web', ?)`,
-        [id, email, nombre || null, rol || null, plan, token, ahora],
+            (id, email, nombre, rol, plan, estado, token_confirmacion, origen, creada_ts,
+             politica_version, envios_24h, envios_24h_ts)
+          VALUES (?, ?, ?, ?, ?, 'pendiente_confirmacion', ?, 'web', ?, ?, 1, ?)`,
+        [id, email, nombre || null, rol || null, plan, token, ahora, politicaVersion || null, ahora],
       );
     }
 
@@ -127,14 +179,7 @@ export async function onRequestPost(context) {
       htmlBody: htmlConfirmacion(enlace, plan, baseUrl(env), consultas),
     });
 
-    return json(
-      {
-        ok: true,
-        status: 'pendiente_confirmacion',
-        message: 'Te hemos enviado un correo para confirmar tu alta. Revisa tu bandeja (y la carpeta de spam).',
-      },
-      { status: 200, cors: true },
-    );
+    return json(RESPUESTA_OK, { status: 200, cors: true });
   } catch (e) {
     // Cualquier fallo (D1 o Gmail) degrada limpiamente al alta por correo.
     console.error('[api/subscribe]', e);
@@ -280,7 +325,7 @@ function htmlConfirmacion(enlace, plan, base, consultas) {
                   </table>
                   <div style="font-family:'JetBrains Mono','Courier New',monospace;font-size:11px;line-height:1.8;color:#71717a;padding-top:18px;">
                     <a href="${base}" target="_blank" style="color:#22d3ee;text-decoration:none;">${base}</a><br>
-                    <a href="mailto:info@seguridadestructural.com" style="color:#a1a1aa;text-decoration:none;">info@seguridadestructural.com</a>
+                    <a href="mailto:info@opicus.es" style="color:#a1a1aa;text-decoration:none;">info@opicus.es</a>
                   </div>
                   <div style="border-top:1px solid #27272a;margin-top:18px;padding-top:14px;font-family:'Segoe UI',Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;color:#52525b;">
                     Mensaje automático de confirmación de alta. Tus datos se tratan de forma aislada y nunca se comparten.

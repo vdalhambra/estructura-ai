@@ -1,10 +1,12 @@
-import { API_BASE, INBOX_AGENTE } from './config';
+import { API_BASE, INBOX_AGENTE, CONTACTO_EMPRESA } from './config';
 
 export interface SubscribePayload {
   email: string;
   nombre?: string;
   rol?: string;
   plan?: 'beta' | 'pro';
+  /** Versión de la política de privacidad aceptada en el formulario (config.POLITICA_VERSION). */
+  politica_version?: string;
 }
 
 export type SubscribeStatus =
@@ -29,13 +31,18 @@ export function emailValido(email: string): boolean {
 }
 
 /**
- * Construye un mailto de "alta por correo": el canal siempre disponible.
- * Si el backend no está accesible (host estático sin API), el alta se
- * confirma con un clic; el polling del agente reconoce el asunto
- * `[ALTA WEB]` y registra al cliente en la siguiente pasada.
+ * Construye un mailto de "alta por correo": la red de seguridad para cuando el
+ * alta automática por API falla (backend caído, host estático sin API…).
+ *
+ * Va a `info@opicus.es` (soporte HUMANO del equipo de Seguridad Estructural),
+ * NO a consultas@. El agente automático ya no procesa altas por correo: el
+ * canal `[ALTA WEB]` está desactivado por seguridad (el asunto de un correo se
+ * puede falsificar), así que un correo a consultas@ acabaría en la
+ * auto-respuesta de "no cliente" — un callejón sin salida. Enviándolo a info@,
+ * un humano recibe la solicitud (bandeja SOPORTE) y da de alta a la persona.
  */
 export function mailtoAlta(p: SubscribePayload): string {
-  const asunto = `[ALTA WEB] ${p.email}`;
+  const asunto = `Solicitud de alta en Opicus — ${p.email}`;
   const cuerpo = [
     'Hola, quiero solicitar acceso al servicio de consultoría estructural por correo.',
     '',
@@ -46,7 +53,7 @@ export function mailtoAlta(p: SubscribePayload): string {
     '',
     'Gracias.',
   ].filter(Boolean).join('\n');
-  return `mailto:${INBOX_AGENTE}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  return `mailto:${CONTACTO_EMPRESA}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
 }
 
 const CONSULTA_ASUNTO = 'Consulta técnica estructural';

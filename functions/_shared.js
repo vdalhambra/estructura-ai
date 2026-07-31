@@ -253,6 +253,47 @@ export async function d1All(env, sql, params = []) {
 }
 
 // ---------------------------------------------------------------------------
+// Purga oportunista de datos (minimización RGPD)
+// ---------------------------------------------------------------------------
+
+const PURGA_CONSUMIDA_MS = 90 * 86_400_000; // 90 días
+const PURGA_PENDIENTE_MS = 30 * 86_400_000; // 30 días
+
+/**
+ * Borra altas caducadas: 'consumida' con más de 90 días y
+ * 'pendiente_confirmacion' con más de 30 días (el usuario nunca llegó a
+ * confirmar el alta). Se invoca de forma oportunista desde los endpoints
+ * autenticados que el agente ya llama cada 20 min (/api/altas-pendientes y
+ * /api/altas-ack), sin necesidad de cron adicional.
+ *
+ * Best-effort: cualquier fallo se registra y NO rompe al endpoint llamador.
+ */
+export async function purgarAltasCaducadas(env) {
+  if (!d1Disponible(env)) return;
+  const ahora = Date.now();
+  try {
+    await env.DB.prepare(
+      `DELETE FROM altas
+        WHERE estado = 'consumida'
+          AND COALESCE(consumida_ts, creada_ts, 0) < ?
+          AND COALESCE(consumida_ts, creada_ts, 0) > 0`,
+    )
+      .bind(ahora - PURGA_CONSUMIDA_MS)
+      .run();
+    await env.DB.prepare(
+      `DELETE FROM altas
+        WHERE estado = 'pendiente_confirmacion'
+          AND COALESCE(creada_ts, 0) < ?
+          AND COALESCE(creada_ts, 0) > 0`,
+    )
+      .bind(ahora - PURGA_PENDIENTE_MS)
+      .run();
+  } catch (e) {
+    console.error('[purgarAltasCaducadas]', e);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // URL base pública (para construir enlaces de confirmación)
 // ---------------------------------------------------------------------------
 

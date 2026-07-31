@@ -11,7 +11,7 @@
  * SIN CORS: lo llama el agente server-side. Exige Bearer.
  */
 
-import { json, bearerAutorizado, d1Disponible } from '../_shared.js';
+import { json, bearerAutorizado, d1Disponible, purgarAltasCaducadas } from '../_shared.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -19,6 +19,10 @@ export async function onRequestPost(context) {
   if (!bearerAutorizado(request, env)) {
     return json({ ok: false, error: 'no_autorizado' }, { status: 401 });
   }
+
+  // Purga oportunista (retención de datos): endpoint autenticado que el
+  // agente llama cada 20 min. Best-effort, fuera del camino de respuesta.
+  context.waitUntil(purgarAltasCaducadas(env));
 
   let body = {};
   try {

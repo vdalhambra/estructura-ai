@@ -10,7 +10,7 @@
  * SIN CORS: lo llama el agente server-side, no el navegador. Exige Bearer.
  */
 
-import { json, bearerAutorizado, d1Disponible, d1All } from '../_shared.js';
+import { json, bearerAutorizado, d1Disponible, d1All, purgarAltasCaducadas } from '../_shared.js';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -23,6 +23,11 @@ export async function onRequestGet(context) {
     // Sin DB no hay altas; respondemos lista vacía para no romper al agente.
     return json({ altas: [] });
   }
+
+  // Purga oportunista (retención de datos): este endpoint corre cada 20 min
+  // autenticado, así que aprovechamos la pasada. Best-effort y fuera del
+  // camino de respuesta (waitUntil) para no penalizar al agente.
+  context.waitUntil(purgarAltasCaducadas(env));
 
   try {
     const filas = await d1All(

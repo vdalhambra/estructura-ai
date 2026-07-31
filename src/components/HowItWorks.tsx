@@ -26,14 +26,14 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section id="como-funciona" className="py-20 sm:py-28 scroll-mt-24">
+    <section id="como-funciona" className="py-14 sm:py-28 scroll-mt-24">
       <div className="max-w-5xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.6 }}
-          className="mb-14 max-w-2xl"
+          className="mb-10 sm:mb-14 max-w-2xl"
         >
           <span className="font-mono text-[9px] text-cyan-400/80 uppercase tracking-widest font-semibold">CÓMO FUNCIONA</span>
           <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tighter text-white mt-3">

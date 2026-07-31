@@ -64,7 +64,7 @@ const CONFIANZA = [
 
 export default function Ejemplo() {
   return (
-    <section id="ejemplo" className="py-20 sm:py-28 scroll-mt-24 border-t border-white/5">
+    <section id="ejemplo" className="py-14 sm:py-28 scroll-mt-24 border-t border-white/5">
       <div className="max-w-5xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -182,20 +182,22 @@ export default function Ejemplo() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.6 }}
-          className="mt-14"
+          className="mt-10 sm:mt-14"
         >
-          <p className="font-sans text-sm text-neutral-300 mb-6">
+          <p className="font-sans text-sm text-neutral-300 mb-5 sm:mb-6">
             <span className="text-white font-semibold">Cada respuesta trae lo mismo.</span>{' '}
             Da igual quién pregunte o sobre qué: este es el contrato.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {ANATOMIA.map((a) => (
-              <div key={a.title} className="p-5 rounded-2xl bg-neutral-950/50 border border-neutral-900">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 border border-white/10 mb-4">
+              <div key={a.title} className="p-4 sm:p-5 rounded-2xl bg-neutral-950/50 border border-neutral-900">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 border border-white/10 mb-3 sm:mb-4">
                   <a.icon className="h-4 w-4 text-cyan-300" />
                 </div>
-                <h3 className="font-display text-sm font-bold text-white">{a.title}</h3>
-                <p className="font-sans text-xs text-neutral-400 leading-relaxed mt-1.5">{a.desc}</p>
+                <h3 className="font-display text-sm font-bold text-white leading-tight">{a.title}</h3>
+                {/* Descripción larga solo en tablet/desktop: en móvil el título
+                    + el email de arriba ya explican cada pieza. */}
+                <p className="hidden sm:block font-sans text-xs text-neutral-400 leading-relaxed mt-1.5">{a.desc}</p>
               </div>
             ))}
           </div>

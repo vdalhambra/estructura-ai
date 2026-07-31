@@ -1,29 +1,17 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Mail, ShieldCheck, Sparkles, Lock } from 'lucide-react';
+import { ArrowRight, Lock } from 'lucide-react';
 import { SUBSCRIBE_URL, INBOX_AGENTE } from '../lib/config';
 import { track } from '../lib/analytics';
 
-// Argumentos de valor del plan de pago (Profesional). Texto de cara al
-// usuario, alineado con PRO_FEATURES de Pricing.tsx.
-const VENTAJAS = [
-  {
-    icon: Mail,
-    title: 'Consultas ilimitadas y prioritarias',
-    desc: 'Resuelve todo tu cálculo estructural por correo, sin límite de consultas y con respuesta preferente.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Memorias completas y trazables',
-    desc: 'Memorias de cálculo completas, con cada dato citado a su artículo de norma y revisadas por un técnico.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Histórico y memoria por proyecto',
-    desc: 'Adjunta planos y documentos (PDF, DWG/DXF) y conserva el histórico de cada proyecto de forma aislada.',
-  },
-];
-
+/**
+ * CTA de suscripción (plan Profesional). Deliberadamente MÍNIMO: las ventajas
+ * del plan ya se listan en la tarjeta "Profesional" de la sección Acceso
+ * (Pricing), así que aquí no se repiten para no alargar la página. Se conserva
+ * como sección propia con id="suscripcion" porque es el destino del enlace
+ * https://opicus.es/suscripcion al que dirige el aviso de beta caducada del
+ * agente: para ese usuario, este bloque es su punto de entrada.
+ */
 export default function Suscripcion() {
   // PLACEHOLDER: mientras SUBSCRIBE_URL sea "#" no hay pasarela activa.
   // En ese caso el CTA cae al alta por correo (canal siempre disponible).
@@ -33,45 +21,25 @@ export default function Suscripcion() {
     : `mailto:${INBOX_AGENTE}?subject=${encodeURIComponent('[SUSCRIPCIÓN] Plan Profesional')}`;
 
   return (
-    <section id="suscripcion" className="py-20 sm:py-28 scroll-mt-20 border-t border-white/5">
+    <section id="suscripcion" className="py-14 sm:py-28 scroll-mt-20 border-t border-white/5">
       <div className="max-w-5xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.6 }}
-          className="max-w-2xl mb-12"
+          className="max-w-2xl mb-8"
         >
           <span className="font-mono text-[9px] text-cyan-400/80 uppercase tracking-widest font-semibold">SUSCRIPCIÓN</span>
           <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tighter text-white mt-3">
             Sigue calculando sin pausa.
           </h2>
           <p className="font-sans text-sm text-neutral-400 leading-relaxed mt-4 max-w-lg">
-            ¿Se te ha acabado la beta o necesitas más? El plan Profesional mantiene tu
-            ventanilla de cálculo estructural por correo abierta, con consultas ilimitadas y
-            memorias completas y trazables a norma. Sin software, sin instalar nada.
+            ¿Se te ha acabado la beta? El plan Profesional mantiene tu ventanilla de cálculo
+            estructural por correo abierta: consultas ilimitadas y memorias completas, trazables
+            a norma. Las ventajas al detalle están en la sección de acceso.
           </p>
         </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
-          {VENTAJAS.map((v, i) => (
-            <motion.div
-              key={v.title}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.55, delay: i * 0.1 }}
-            >
-              <div className="h-full p-6 rounded-2xl bg-neutral-950/60 border border-neutral-900 hover:border-neutral-700/80 transition-colors duration-300">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500/15 to-indigo-500/10 border border-cyan-500/20 mb-6">
-                  <v.icon className="h-5 w-5 text-cyan-300" />
-                </div>
-                <h3 className="font-display text-base font-bold text-white">{v.title}</h3>
-                <p className="font-sans text-xs text-neutral-400 leading-relaxed mt-2.5">{v.desc}</p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}

@@ -4,14 +4,14 @@ import { Mail, ArrowUpRight } from 'lucide-react';
 import AmbientBackground from './components/AmbientBackground';
 import BrandMark from './components/BrandMark';
 import Hero from './components/Hero';
+import VideoTrailer from './components/VideoTrailer';
 import Ejemplo from './components/Ejemplo';
 import HowItWorks from './components/HowItWorks';
-import Features from './components/Features';
 import Diferenciacion from './components/Diferenciacion';
 import FAQ from './components/FAQ';
 import Pricing from './components/Pricing';
 import Suscripcion from './components/Suscripcion';
-import { MARCA, EMPRESA, CONTACTO_EMPRESA, INBOX_AGENTE, NORMATIVA, DISCLAIMER } from './lib/config';
+import { MARCA, EMPRESA, CONTACTO_EMPRESA, INBOX_AGENTE, NORMATIVA, DISCLAIMER, LEGAL_URLS } from './lib/config';
 import { track } from './lib/analytics';
 
 function scrollTo(id: string) {
@@ -43,9 +43,10 @@ function useDeepLinkScroll() {
 }
 
 const NAV = [
+  { id: 'video', label: 'Vídeo' },
   { id: 'ejemplo', label: 'Ejemplo' },
   { id: 'como-funciona', label: 'Cómo funciona' },
-  { id: 'servicio', label: 'El servicio' },
+  { id: 'por-que', label: 'Por qué Opicus' },
   { id: 'faq', label: 'FAQ' },
 ];
 
@@ -86,13 +87,13 @@ export default function App() {
 
       <main id="top" className="relative z-10">
         <Hero />
+        <VideoTrailer />
         <Ejemplo />
         <HowItWorks />
-        <Features />
         <Diferenciacion />
 
         {/* Marquee de normativa */}
-        <section className="py-10 border-y border-white/5 overflow-hidden">
+        <section className="py-8 sm:py-10 border-y border-white/5 overflow-hidden">
           <div className="max-w-5xl mx-auto px-6 mb-5">
             <span className="font-mono text-[9px] text-neutral-500 uppercase tracking-widest block text-center">
               Base documental conforme a normativa oficial
@@ -153,6 +154,17 @@ export default function App() {
               {CONTACTO_EMPRESA} <ArrowUpRight className="h-3 w-3" />
             </a>
             <div className="h-px bg-white/5 w-full md:w-48 my-3" />
+            <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-1 md:justify-end">
+              <a href={LEGAL_URLS.avisoLegal} className="font-mono text-[9px] text-neutral-500 hover:text-neutral-300 uppercase tracking-widest transition-colors">
+                Aviso legal
+              </a>
+              <a href={LEGAL_URLS.privacidad} className="font-mono text-[9px] text-neutral-500 hover:text-neutral-300 uppercase tracking-widest transition-colors">
+                Privacidad
+              </a>
+              <a href={LEGAL_URLS.condiciones} className="font-mono text-[9px] text-neutral-500 hover:text-neutral-300 uppercase tracking-widest transition-colors">
+                Condiciones
+              </a>
+            </nav>
             <span className="font-mono text-[9px] text-neutral-500 uppercase tracking-widest">
               © 2026 {EMPRESA}
             </span>

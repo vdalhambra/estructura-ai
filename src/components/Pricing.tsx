@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Check, Loader2, ArrowRight, Mail, PartyPopper, Lock } from 'lucide-react';
 import { suscribir, emailValido, mailtoAlta, type SubscribeResult } from '../lib/subscribe';
-import { SUBSCRIBE_URL } from '../lib/config';
+import { SUBSCRIBE_URL, POLITICA_VERSION, LEGAL_URLS } from '../lib/config';
 import { track } from '../lib/analytics';
 import PrimeraConsulta from './PrimeraConsulta';
 
@@ -32,6 +32,7 @@ export default function Pricing() {
   const [nombre, setNombre] = useState('');
   const [rol, setRol] = useState(ROLES[0]);
   const [plan, setPlan] = useState<'beta' | 'pro'>('beta');
+  const [aceptaPolitica, setAceptaPolitica] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [result, setResult] = useState<SubscribeResult | null>(null);
   const [error, setError] = useState('');
@@ -43,8 +44,18 @@ export default function Pricing() {
       setError('Introduce un correo válido.');
       return;
     }
+    if (!aceptaPolitica) {
+      setError('Debes aceptar la política de privacidad para solicitar el alta.');
+      return;
+    }
     setStatus('loading');
-    const r = await suscribir({ email: email.trim(), nombre: nombre.trim(), rol, plan });
+    const r = await suscribir({
+      email: email.trim(),
+      nombre: nombre.trim(),
+      rol,
+      plan,
+      politica_version: POLITICA_VERSION,
+    });
     setResult(r);
     if (r.status === 'rate_limited' || r.status === 'invalid') {
       setError(r.message);
@@ -61,14 +72,14 @@ export default function Pricing() {
   };
 
   return (
-    <section id="beta" className="py-20 sm:py-28 scroll-mt-20">
+    <section id="beta" className="py-14 sm:py-28 scroll-mt-20">
       <div className="max-w-5xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.6 }}
-          className="max-w-2xl mb-12"
+          className="max-w-2xl mb-10 sm:mb-12"
         >
           <span className="font-mono text-[9px] text-cyan-400/80 uppercase tracking-widest font-semibold">ACCESO</span>
           <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tighter text-white mt-3">
@@ -262,6 +273,31 @@ export default function Pricing() {
                     >
                       {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                     </select>
+
+                    {/* Consentimiento informado (RGPD): explícito y obligatorio. */}
+                    <label htmlFor="alta-politica" className="flex items-start gap-2.5 cursor-pointer select-none">
+                      <input
+                        id="alta-politica"
+                        name="politica"
+                        type="checkbox"
+                        checked={aceptaPolitica}
+                        onChange={(e) => setAceptaPolitica(e.target.checked)}
+                        required
+                        aria-required="true"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-neutral-700 bg-neutral-950 accent-cyan-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/50"
+                      />
+                      <span className="font-sans text-[11px] text-neutral-400 leading-relaxed">
+                        He leído y acepto la{' '}
+                        <a
+                          href={LEGAL_URLS.privacidad}
+                          target="_blank"
+                          rel="noopener"
+                          className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 transition-colors"
+                        >
+                          política de privacidad
+                        </a>.
+                      </span>
+                    </label>
 
                     {error && <p id="alta-error" role="alert" className="font-sans text-[11px] text-rose-400">{error}</p>}
 
