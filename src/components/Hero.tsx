@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import StructuralCanvas from './StructuralCanvas';
 import { track } from '../lib/analytics';
-import { DISCLAIMER } from '../lib/config';
+import { DISCLAIMER, CLAIM_TRANSPARENCIA } from '../lib/config';
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -77,19 +77,24 @@ export default function Hero() {
           </motion.div>
 
           <motion.div {...fade(0.32)} className="flex flex-col gap-2.5 mt-7">
-            {/* Claim de transparencia (requisito de la normativa de IA): debe
-                quedar claro que es IA asistida por un técnico, sin validez
-                oficial. Disclaimer completo justo debajo (fuente: config.DISCLAIMER). */}
+            {/* Claim de transparencia (art. 50.1 del Reglamento (UE) 2024/1689,
+                aplicable 2-ago-2026): debe quedar claro y distinguible que la
+                respuesta la REDACTA una IA y la REVISA un técnico, y que no tiene
+                validez oficial. Texto desde config.CLAIM_TRANSPARENCIA (espejo de
+                branding.py) — no escribirlo a mano aquí. Disclaimer completo
+                justo debajo (fuente: config.DISCLAIMER). */}
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1">
               <ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />
               <span className="font-mono text-[10px] tracking-wide text-cyan-200 uppercase">
-                Respuesta asistida por un técnico
+                {CLAIM_TRANSPARENCIA}
               </span>
             </div>
             <span className="font-mono text-[10px] tracking-wide text-neutral-400">
               Trazabilidad a norma · Sin instalar nada
             </span>
-            <p className="font-sans text-[11px] leading-relaxed text-neutral-500 max-w-md mt-1">
+            {/* Disclaimer legal completo: se oculta en móvil para aligerar la
+                primera pantalla (queda en el footer y en el badge de arriba). */}
+            <p className="hidden sm:block font-sans text-[11px] leading-relaxed text-neutral-500 max-w-md mt-1">
               {DISCLAIMER}
             </p>
           </motion.div>

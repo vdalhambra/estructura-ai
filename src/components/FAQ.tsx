@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, ArrowRight } from 'lucide-react';
 import { track } from '../lib/analytics';
+import { LEGAL_URLS } from '../lib/config';
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -28,11 +29,22 @@ const PREGUNTAS = [
   },
   {
     q: '¿La respuesta tiene validez oficial?',
-    a: 'No. Es una respuesta técnica asistida por un técnico, pensada para apoyar tu trabajo y ahorrarte tiempo de búsqueda; no sustituye a un proyecto, informe o certificado firmado. Si necesitas documentación certificada, Seguridad Estructural SL la emite (info@seguridadestructural.com).',
+    a: 'No. La respuesta la redacta un sistema de inteligencia artificial y la revisa un técnico antes de enviarla; está pensada para apoyar tu trabajo y ahorrarte tiempo de búsqueda, pero no sustituye a un proyecto, informe o certificado firmado. Si necesitas documentación certificada, Seguridad Estructural SL la emite (info@opicus.es).',
   },
   {
     q: '¿Mis consultas y datos son confidenciales?',
-    a: 'Sí. Cada cliente es un universo cerrado: tus consultas y datos nunca se cruzan con los de otro cliente y no se usan para entrenar ningún modelo. El procesamiento se hace en local.',
+    a: (
+      <>
+        Sí. Cada cliente es un universo cerrado: tus consultas y datos se tratan de forma
+        aislada y nunca se cruzan con los de otro cliente. Para redactar las respuestas, el
+        texto de tu consulta se procesa con un proveedor de IA (Anthropic) bajo compromiso
+        contractual de no usarlo para entrenar sus modelos; la base documental de normativa y
+        la búsqueda sobre ella se ejecutan en servidores propios. Tienes el detalle en nuestra{' '}
+        <a href={LEGAL_URLS.privacidad} className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2 transition-colors">
+          política de privacidad
+        </a>.
+      </>
+    ),
   },
   {
     q: '¿Tengo que instalar algo o aprender un software?',
@@ -48,7 +60,7 @@ const PREGUNTAS = [
   },
 ];
 
-function Item({ q, a, open, onToggle, id }: { q: string; a: string; open: boolean; onToggle: () => void; id: string }) {
+function Item({ q, a, open, onToggle, id }: { q: string; a: React.ReactNode; open: boolean; onToggle: () => void; id: string }) {
   return (
     <div className="border-b border-neutral-900">
       <button
@@ -94,7 +106,7 @@ export default function FAQ() {
   const [abierta, setAbierta] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-20 sm:py-28 scroll-mt-24 border-t border-white/5">
+    <section id="faq" className="py-14 sm:py-28 scroll-mt-24 border-t border-white/5">
       <div className="max-w-3xl mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
